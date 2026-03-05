@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NexTalk · Real-Time Chat | CODTECH Task 2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    /* ══════════════════════════════════════════
+       ROOT & RESET
+    ══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #f0f2f8;
+      --sidebar:   #ffffff;
+      --chat-bg:   #f7f8fc;
+      --bubble-me: #2563eb;
+      --bubble-other: #ffffff;
+      --accent:    #2563eb;
+      --accent2:   #7c3aed;
+      --green:     #22c55e;
+      --red:       #ef4444;
+      --yellow:    #f59e0b;
+      --text:      #0f172a;
+      --text-2:    #475569;
+      --text-3:    #94a3b8;
+      --border:    #e2e8f0;
+      --radius:    18px;
+      --shadow:    0 4px 24px rgba(0,0,0,.08);
+      --tr:        .2s cubic-bezier(.4,0,.2,1);
+      --font:      'Plus Jakarta Sans', sans-serif;
+      --mono:      'JetBrains Mono', monospace;
+    }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(37,99,235,.06) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(124,58,237,.06) 0%, transparent 40%);
+    }
+
+    /* ══════════════════════════════════════════
+       APP SHELL
+    ══════════════════════════════════════════ */
+    .app {
+      width: 100%;
+      max-width: 1060px;
+      height: min(700px, 92vh);
+      background: var(--sidebar);
+      border-radius: 24px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.14), 0 0 0 1px rgba(0,0,0,.04);
+      display: flex;
+      overflow: hidden;
+      animation: appIn .5s cubic-bezier(.4,0,.2,1) both;
+    }
+    @keyframes appIn { from { opacity:0; transform:translateY(20px) scale(.98); } to { opacity:1; transform:none; } }
+
+    /* ══════════════════════════════════════════
+       SIDEBAR
+    ══════════════════════════════════════════ */
+    .sidebar {
+      width: 300px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .brand-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .brand-badge {
+      margin-left: auto;
+      background: var(--green);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 50px;
+      letter-spacing: .5px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px 9px 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: var(--tr);
+    }
+    .search-box input:focus { border-color: var(--accent); background: #fff; }
+    .search-box::before {
+      content: '🔍';
+      position: absolute;
+      left: 10px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .rooms-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      padding: 16px 20px 8px;
+    }
+
+    .rooms-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px 10px;
+    }
+    .rooms-list::-webkit-scrollbar { width: 4px; }
+    .rooms-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    .room-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: var(--tr);
+      margin-bottom: 2px;
+    }
+    .room-item:hover { background: var(--bg); }
+    .room-item.active { background: rgba(37,99,235,.08); }
+
+    .room-avatar {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .room-avatar .status-dot {
+      position: absolute;
+      bottom: 1px; right: 1px;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+    }
+    .status-dot.online  { background: var(--green); }
+    .status-dot.away    { background: var(--yellow); }
+    .status-dot.offline { background: var(--text-3); }
+
+    .room-info { flex: 1; min-width: 0; }
+    .room-name {
+      font-size: 14px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .room-preview {
+      font-size: 12px; color: var(--text-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .room-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .room-time { font-size: 11px; color: var(--text-3); }
+    .room-unread {
+      background: var(--accent);
+      color: #fff;
+      font-size: 10px; font-weight: 700;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .room-unread:empty { display: none; }
+
+    /* ══════════════════════════════════════════
+       CHAT AREA
+    ══════════════════════════════════════════ */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--chat-bg);
+      overflow: hidden;
+    }
+
+    /* Chat Header */
+    .chat-header {
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .chat-header-avatar {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .chat-header-info { flex: 1; }
+    .chat-header-name { font-size: 15px; font-weight: 700; }
+    .chat-header-status { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+    .chat-header-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+    .chat-header-status .dot.typing-anim { animation: dotPulse 1s ease infinite; }
+    @keyframes dotPulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border: none; background: transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--tr);
+      color: var(--text-2);
+    }
+    .icon-btn:hover { background: var(--bg); }
+
+    /* Date divider */
+    .date-divider {
+      display: flex; align-items: center; gap: 12px;
+      padding: 8px 24px;
+      color: var(--text-3);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+    .date-divider::before, .date-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Messages */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      animation: msgIn .25s cubic-bezier(.4,0,.2,1) both;
+    }
+    @keyframes msgIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+    .msg-row.me { flex-direction: row-reverse; }
+    .msg-row.consecutive .msg-avatar { visibility: hidden; }
+    .msg-row.consecutive { margin-top: 2px; }
+    .msg-row:not(.consecutive) { margin-top: 10px; }
+
+    .msg-avatar {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      align-self: flex-end;
+    }
+
+    .msg-bubble {
+      max-width: 68%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+      position: relative;
+    }
+    .msg-row.me .msg-bubble {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+    .msg-row:not(.me) .msg-bubble {
+      background: var(--bubble-other);
+      color: var(--text);
+      border-bottom-left-radius: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--text-3);
+    }
+    .msg-row.me .msg-meta { flex-direction: row-reverse; }
+    .msg-sender { font-weight: 600; font-size: 11px; color: var(--accent); margin-bottom: 3px; }
+    .msg-row.me .msg-sender { display: none; }
+
+    .tick { font-size: 12px; }
+    .tick.sent    { color: var(--text-3); }
+    .tick.seen    { color: var(--accent); }
+
+    /* Typing indicator */
+    .typing-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0 4px 42px;
+      display: none;
+    }
+    .typing-row.show { display: flex; animation: msgIn .25s ease both; }
+    .typing-bubble {
+      background: var(--bubble-other);
+      border-radius: 18px;
+      border-bottom-left-radius: 5px;
+      padding: 10px 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+      display: flex; gap: 4px; align-items: center;
+    }
+    .typing-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--text-3);
+      animation: typingBounce 1.2s ease infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: .2s; }
+    .typing-dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes typingBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+    /* ══════════════════════════════════════════
+       INPUT AREA
+    ══════════════════════════════════════════ */
+    .input-area {
+      background: var(--sidebar);
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .input-toolbar {
+      display: flex;
+      gap: 4px;
+    }
+    .input-wrap {
+      flex: 1;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      transition: var(--tr);
+    }
+    .input-wrap:focus-within { border-color: var(--accent); background: #fff; }
+
+    #msg-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      resize: none;
+      max-height: 100px;
+      line-height: 1.5;
+      min-height: 22px;
+    }
+    #msg-input::placeholder { color: var(--text-3); }
+
+    .emoji-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 18px; padding: 0;
+      line-height: 1; flex-shrink: 0;
+      transition: var(--tr);
+    }
+    .emoji-btn:hover { transform: scale(1.2); }
+
+    .send-btn {
+      width: 44px; height: 44px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 13px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      transition: var(--tr);
+      box-shadow: 0 4px 12px rgba(37,99,235,.3);
+    }
+    .send-btn:hover { transform: scale(1.06); box-shadow: 0 6px 20px rgba(37,99,235,.4); }
+    .send-btn:active { transform: scale(.96); }
+
+    /* Emoji picker */
+    .emoji-picker {
+      position: absolute;
+      bottom: 80px;
+      left: 20px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: none;
+      flex-wrap: wrap;
+      gap: 4px;
+      width: 260px;
+      z-index: 100;
+      animation: fadeUp .2s ease both;
+    }
+    .emoji-picker.show { display: flex; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .emoji-option {
+      font-size: 22px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      transition: var(--tr);
+      line-height: 1;
+    }
+    .emoji-option:hover { background: var(--bg); transform: scale(1.2); }
+
+    /* ══════════════════════════════════════════
+       ONLINE PANEL (right)
+    ══════════════════════════════════════════ */
+    .online-panel {
+      width: 220px;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+      background: var(--sidebar);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .online-panel-header {
+      padding: 20px 16px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+    }
+    .online-list { flex: 1; overflow-y: auto; padding: 10px 10px; }
+    .online-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 10px;
+      cursor: pointer; transition: var(--tr);
+    }
+    .online-item:hover { background: var(--bg); }
+    .online-avatar {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+      position: relative;
+    }
+    .online-avatar .o-dot {
+      position: absolute; bottom: 0; right: 0;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: var(--green);
+    }
+    .online-name { font-size: 13px; font-weight: 500; }
+    .online-sub  { font-size: 11px; color: var(--text-3); }
+
+    .codtech-badge {
+      margin: auto 12px 12px;
+      padding: 12px;
+      background: linear-gradient(135deg, rgba(37,99,235,.08), rgba(124,58,237,.08));
+      border: 1px solid rgba(37,99,235,.15);
+      border-radius: 12px;
+      text-align: center;
+    }
+    .codtech-badge p { font-size: 11px; color: var(--text-3); line-height: 1.5; }
+    .codtech-badge strong { color: var(--accent); }
+
+    /* ══════════════════════════════════════════
+       TOAST
+    ══════════════════════════════════════════ */
+    .toast {
+      position: fixed;
+      top: 20px; right: 20px;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: var(--tr);
+      z-index: 999;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: none; }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media (max-width: 800px) {
+      .online-panel { display: none; }
+      .sidebar { width: 240px; }
+    }
+    @media (max-width: 580px) {
+      .sidebar { display: none; }
+    }
+
+    .input-area { position: relative; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ══════ SIDEBAR ══════ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">💬</div>
+        <span class="brand-name">NexTalk</span>
+        <span class="brand-badge">LIVE</span>
+      </div>
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Search conversations…"/>
+      </div>
+    </div>
+
+    <div class="rooms-label">Channels</div>
+    <div class="rooms-list" id="rooms-list">
+      <!-- injected by JS -->
+    </div>
+  </aside>
+
+  <!-- ══════ CHAT AREA ══════ -->
+  <main class="chat-area">
+    <div class="chat-header">
+      <div class="chat-header-avatar" id="chat-header-avatar">🌍</div>
+      <div class="chat-header-info">
+        <div class="chat-header-name" id="chat-header-name">General</div>
+        <div class="chat-header-status" id="chat-header-status">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">3 members online</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" title="Search" onclick="showToast('Search coming soon!')">🔍</button>
+        <button class="icon-btn" title="Call"   onclick="showToast('Voice call coming soon!')">📞</button>
+        <button class="icon-btn" title="Video"  onclick="showToast('Video call coming soon!')">📹</button>
+        <button class="icon-btn" title="Info"   onclick="showToast('Channel info coming soon!')">ℹ️</button>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="date-divider">Today</div>
+    </div>
+
+    <!-- Typing indicator -->
+    <div class="typing-row" id="typing-row">
+      <div class="msg-avatar" style="background:#f0f2f8">🤖</div>
+      <div class="typing-bubble">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <!-- Emoji picker -->
+      <div class="emoji-picker" id="emoji-picker"></div>
+
+      <div class="input-toolbar">
+        <button class="icon-btn" id="emoji-toggle" title="Emoji">😊</button>
+        <button class="icon-btn" onclick="showToast('File attach coming soon!')" title="Attach">📎</button>
+      </div>
+
+      <div class="input-wrap">
+        <textarea id="msg-input" rows="1" placeholder="Type a message…"></textarea>
+        <button class="emoji-btn" onclick="showToast('GIF coming soon!')" title="GIF">🎬</button>
+      </div>
+
+      <button class="send-btn" id="send-btn" title="Send">➤</button>
+    </div>
+  </main>
+
+  <!-- ══════ ONLINE PANEL ══════ -->
+  <aside class="online-panel">
+    <div class="online-panel-header">Online Now</div>
+    <div class="online-list" id="online-list">
+      <!-- injected by JS -->
+    </div>
+    <div class="codtech-badge">
+      <p>✨ Open this page in <strong>multiple tabs</strong> to chat between them in real-time!</p>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ────────────────────────────────────────────
+   DATA
+─────────────────────────────────────────── */
+const ROOMS = [
+  { id:'general',   name:'General',      emoji:'🌍', color:'#2563eb', desc:'Welcome chat',       members:3 },
+  { id:'tech',      name:'Tech Talk',    emoji:'💻', color:'#7c3aed', desc:'Dev discussions',    members:2 },
+  { id:'random',    name:'Random',       emoji:'🎲', color:'#f59e0b', desc:'Off-topic fun',       members:4 },
+  { id:'design',    name:'Design',       emoji:'🎨', color:'#ec4899', desc:'UI/UX & creativity', members:2 },
+  { id:'codtech',   name:'CodTech HQ',   emoji:'🚀', color:'#22c55e', desc:'Internship updates', members:5 },
+];
+
+const BOTS = [
+  { name:'Aria',    emoji:'🤖', color:'#e0e7ff' },
+  { name:'DevBot',  emoji:'🦾', color:'#fce7f3' },
+  { name:'Nova',    emoji:'🌟', color:'#fef3c7' },
+];
+
+const BOT_REPLIES = {
+  general: [
+    "Hey there! 👋 Welcome to the General channel.",
+    "How's everyone doing today?",
+    "Great to see you here! What's on your mind?",
+    "This is a fantastic place to connect with everyone 😊",
+    "Don't forget to check out the other channels too!",
+  ],
+  tech: [
+    "Have you tried the new ES2025 features yet? 🤯",
+    "React Server Components are a game-changer!",
+    "TypeScript strict mode — love it or hate it?",
+    "Just pushed a PR. CI is running 🤞",
+    "Debugging is twice as hard as writing the code in the first place 😅",
+  ],
+  random: [
+    "What's everyone having for lunch? 🍕",
+    "Anyone else watching the game tonight?",
+    "Random thought: tabs vs spaces? 😂",
+    "Friday feeling! Almost there 🎉",
+    "Hot take: light mode > dark mode 👀",
+  ],
+  design: [
+    "Just discovered this amazing color palette tool 🎨",
+    "Figma auto-layout has changed my life honestly",
+    "What's your go-to font pairing right now?",
+    "Accessibility first — always! ♿",
+    "Less is more. White space is your friend ✨",
+  ],
+  codtech: [
+    "Don't forget to push your tasks to GitHub! 📁",
+    "Anyone finished Task 3 yet?",
+    "Great work everyone on the internship so far 🙌",
+    "Remember: comment your code properly!",
+    "Only a few days until submission deadline 🚀",
+  ],
+};
+
+const SEED_MESSAGES = {
+  general: [
+    { from:'Aria',   text:"Hey everyone! Welcome to NexTalk 👋" },
+    { from:'DevBot', text:"Glad to be here. This UI looks amazing!" },
+    { from:'Nova',   text:"Let's get the conversation started 🚀" },
+  ],
+  tech: [
+    { from:'DevBot', text:"Morning team! Ready to talk tech? 💻" },
+    { from:'Nova',   text:"Just finished my PR review. Merging now ✅" },
+  ],
+  random: [
+    { from:'Aria', text:"It's Friday! 🎉 What are everyone's weekend plans?" },
+    { from:'Nova', text:"Sleep 😂" },
+  ],
+  design: [
+    { from:'Aria', text:"Check out Pantone's colour of the year! 🎨" },
+  ],
+  codtech: [
+    { from:'DevBot', text:"All interns — Task 1 deadline is approaching! 📅" },
+    { from:'Nova',   text:"Already submitted mine! 💪" },
+    { from:'Aria',   text:"GitHub repos are looking good everyone, keep it up!" },
+  ],
+};
+
+/* ────────────────────────────────────────────
+   STATE
+─────────────────────────────────────────── */
+const ME = {
+  name: 'You',
+  emoji: '😊',
+  color: '#dbeafe',
+};
+
+let activeRoom   = 'general';
+let messageStore = {};   // { roomId: [ {from, text, time, mine} ] }
+let typingTimer  = null;
+
+ROOMS.forEach(r => {
+  messageStore[r.id] = (SEED_MESSAGES[r.id] || []).map(m => ({
+    from: m.from,
+    text: m.text,
+    time: randomPastTime(),
+    mine: false,
+  }));
+});
+
+function randomPastTime() {
+  const now   = new Date();
+  const delta = Math.floor(Math.random() * 40 + 5) * 60 * 1000;
+  return new Date(now - delta);
+}
+
+/* ────────────────────────────────────────────
+   BROADCAST (multi-tab real-time)
+─────────────────────────────────────────── */
+let channel;
+try {
+  channel = new BroadcastChannel('nextalk_channel');
+  channel.onmessage = (e) => {
+    const { type, payload } = e.data;
+    if (type === 'MSG') {
+      const { room, from, text, time } = payload;
+      messageStore[room].push({ from, text, time: new Date(time), mine: false, external: true });
+      if (room === activeRoom) renderMessages();
+      else markUnread(room);
+      updateRoomPreviews();
+    }
+  };
+} catch(e) { /* BroadcastChannel not supported */ }
+
+/* ────────────────────────────────────────────
+   RENDER ROOMS
+─────────────────────────────────────────── */
+function renderRooms(filter = '') {
+  const list = document.getElementById('rooms-list');
+  list.innerHTML = '';
+  ROOMS
+    .filter(r => r.name.toLowerCase().includes(filter.toLowerCase()))
+    .forEach(r => {
+      const msgs   = messageStore[r.id];
+      const last   = msgs[msgs.length - 1];
+      const preview = last ? last.text : r.desc;
+      const time    = last ? formatTime(last.time) : '';
+      const unread  = r._unread || 0;
+
+      const div = document.createElement('div');
+      div.className = `room-item${r.id === activeRoom ? ' active' : ''}`;
+      div.dataset.id = r.id;
+      div.innerHTML = `
+        <div class="room-avatar" style="background:${r.color}22">
+          <span>${r.emoji}</span>
+          <span class="status-dot online"></span>
+        </div>
+        <div class="room-info">
+          <div class="room-name">${r.name}</div>
+          <div class="room-preview">${escHtml(preview)}</div>
+        </div>
+        <div class="room-meta">
+          <span class="room-time">${time}</span>
+          <span class="room-unread">${unread > 0 ? unread : ''}</span>
+        </div>`;
+      div.addEventListener('click', () => switchRoom(r.id));
+      list.appendChild(div);
+    });
+}
+
+function markUnread(roomId) {
+  const room = ROOMS.find(r => r.id === roomId);
+  if (room) { room._unread = (room._unread || 0) + 1; renderRooms(); }
+}
+
+function updateRoomPreviews() { renderRooms(); }
+
+/* ────────────────────────────────────────────
+   SWITCH ROOM
+─────────────────────────────────────────── */
+function switchRoom(id) {
+  activeRoom = id;
+  const room = ROOMS.find(r => r.id === id);
+  room._unread = 0;
+
+  document.getElementById('chat-header-avatar').textContent = room.emoji;
+  document.getElementById('chat-header-name').textContent   = room.name;
+  document.getElementById('status-text').textContent        = `${room.members} members online`;
+
+  renderRooms();
+  renderMessages();
+}
+
+/* ────────────────────────────────────────────
+   RENDER MESSAGES
+─────────────────────────────────────────── */
+function renderMessages() {
+  const container = document.getElementById('messages');
+  container.innerHTML = '<div class="date-divider">Today</div>';
+
+  const msgs = messageStore[activeRoom] || [];
+  msgs.forEach((msg, i) => {
+    const prev       = msgs[i - 1];
+    const isSameFrom = prev && prev.from === msg.from && !msg.mine === !prev.mine;
+    const isMe       = msg.mine;
+    const bot        = BOTS.find(b => b.name === msg.from);
+    const avatarBg   = bot ? bot.color : (isMe ? '#dbeafe' : '#f0f2f8');
+    const avatarEmj  = bot ? bot.emoji : (isMe ? ME.emoji : '👤');
+
+    const row = document.createElement('div');
+    row.className = `msg-row${isMe ? ' me' : ''}${isSameFrom ? ' consecutive' : ''}`;
+
+    row.innerHTML = `
+      <div class="msg-avatar" style="background:${avatarBg}">${avatarEmj}</div>
+      <div>
+        ${!isMe && !isSameFrom ? `<div class="msg-sender">${escHtml(msg.from)}</div>` : ''}
+        <div class="msg-bubble">${escHtml(msg.text)}</div>
+        <div class="msg-meta">
+          <span>${formatTime(msg.time)}</span>
+          ${isMe ? `<span class="tick seen">✓✓</span>` : ''}
+        </div>
+      </div>`;
+
+    container.appendChild(row);
+  });
+
+  scrollToBottom();
+}
+
+/* ────────────────────────────────────────────
+   SEND MESSAGE
+─────────────────────────────────────────── */
+function sendMessage() {
+  const input = document.getElementById('msg-input');
+  const text  = input.value.trim();
+  if (!text) return;
+
+  const now = new Date();
+  const msg = { from: ME.name, text, time: now, mine: true };
+  messageStore[activeRoom].push(msg);
+
+  // Broadcast to other tabs
+  if (channel) {
+    channel.postMessage({
+      type: 'MSG',
+      payload: { room: activeRoom, from: 'Guest', text, time: now.toISOString() }
+    });
+  }
+
+  input.value = '';
+  input.style.height = 'auto';
+  renderMessages();
+  updateRoomPreviews();
+
+  // Bot reply
+  scheduleBot();
+}
+
+function scheduleBot() {
+  const typingRow = document.getElementById('typing-row');
+  const delay     = 1000 + Math.random() * 1500;
+
+  setTimeout(() => {
+    typingRow.classList.add('show');
+    scrollToBottom();
+  }, 600);
+
+  setTimeout(() => {
+    typingRow.classList.remove('show');
+    const replies = BOT_REPLIES[activeRoom] || BOT_REPLIES.general;
+    const text    = replies[Math.floor(Math.random() * replies.length)];
+    const bot     = BOTS[Math.floor(Math.random() * BOTS.length)];
+    messageStore[activeRoom].push({
+      from: bot.name,
+      text,
+      time: new Date(),
+      mine: false,
+    });
+    renderMessages();
+    updateRoomPreviews();
+  }, delay + 600);
+}
+
+/* ────────────────────────────────────────────
+   ONLINE PANEL
+─────────────────────────────────────────── */
+function renderOnline() {
+  const list = document.getElementById('online-list');
+  list.innerHTML = '';
+
+  // Me
+  const meDiv = document.createElement('div');
+  meDiv.className = 'online-item';
+  meDiv.innerHTML = `
+    <div class="online-avatar" style="background:#dbeafe">
+      😊<span class="o-dot"></span>
+    </div>
+    <div>
+      <div class="online-name">You</div>
+      <div class="online-sub">Active now</div>
+    </div>`;
+  list.appendChild(meDiv);
+
+  BOTS.forEach(b => {
+    const d = document.createElement('div');
+    d.className = 'online-item';
+    d.innerHTML = `
+      <div class="online-avatar" style="background:${b.color}">
+        ${b.emoji}<span class="o-dot"></span>
+      </div>
+      <div>
+        <div class="online-name">${b.name}</div>
+        <div class="online-sub">Active now</div>
+      </div>`;
+    list.appendChild(d);
+  });
+}
+
+/* ────────────────────────────────────────────
+   EMOJI PICKER
+─────────────────────────────────────────── */
+const EMOJIS = ['😊','😂','❤️','🔥','👍','🎉','😎','🤔','😅','🙌',
+                '💯','✨','🚀','💻','🎨','📌','🤖','🌍','👀','💡',
+                '😍','🥳','🤝','⚡','🎯','💬','🌟','🏆','📚','✅'];
+
+(function buildEmojiPicker() {
+  const picker = document.getElementById('emoji-picker');
+  EMOJIS.forEach(e => {
+    const span = document.createElement('span');
+    span.className = 'emoji-option';
+    span.textContent = e;
+    span.addEventListener('click', () => {
+      const input = document.getElementById('msg-input');
+      input.value += e;
+      input.focus();
+      picker.classList.remove('show');
+    });
+    picker.appendChild(span);
+  });
+})();
+
+document.getElementById('emoji-toggle').addEventListener('click', (ev) => {
+  ev.stopPropagation();
+  document.getElementById('emoji-picker').classList.toggle('show');
+});
+document.addEventListener('click', () => {
+  document.getElementById('emoji-picker').classList.remove('show');
+});
+
+/* ────────────────────────────────────────────
+   INPUT AUTO-RESIZE + ENTER TO SEND
+─────────────────────────────────────────── */
+const msgInput = document.getElementById('msg-input');
+msgInput.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+msgInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+document.getElementById('send-btn').addEventListener('click', sendMessage);
+
+/* ────────────────────────────────────────────
+   SEARCH
+─────────────────────────────────────────── */
+document.getElementById('search-input').addEventListener('input', function() {
+  renderRooms(this.value);
+});
+
+/* ────────────────────────────────────────────
+   TOAST
+─────────────────────────────────────────── */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ────────────────────────────────────────────
+   UTILITIES
+─────────────────────────────────────────── */
+function formatTime(date) {
+  if (!(date instanceof Date)) date = new Date(date);
+  return date.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+}
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function scrollToBottom() {
+  const c = document.getElementById('messages');
+  c.scrollTop = c.scrollHeight;
+}
+
+/* ────────────────────────────────────────────
+   INIT
+─────────────────────────────────────────── */
+renderRooms();
+renderOnline();
+switchRoom('general');
+</script>
+</body>
+</html>

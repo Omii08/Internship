@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LearnHub · E-Learning Platform | CODTECH Task 4</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #08090d;
+      --surface: #0f1117;
+      --card:    #14161e;
+      --card2:   #1a1d28;
+      --border:  #1e2130;
+      --border2: #252840;
+      --accent:  #6c63ff;
+      --accent2: #00d4aa;
+      --amber:   #f5a623;
+      --rose:    #ff5c7c;
+      --text:    #eef0f7;
+      --text2:   #9497b0;
+      --text3:   #545770;
+      --radius:  16px;
+      --tr:      .25s cubic-bezier(.4,0,.2,1);
+      --ff:      'Satoshi', sans-serif;
+      --ffd:     'Cabinet Grotesk', sans-serif;
+      --shadow:  0 8px 32px rgba(0,0,0,.4);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--ff); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: var(--ff); cursor: pointer; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+    /* ── PAGE SYSTEM ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── SHELL ── */
+    .shell { display: flex; min-height: 100vh; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px; flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+    }
+    .sidebar-logo {
+      padding: 22px 20px 18px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .logo-text {
+      font-family: var(--ffd); font-size: 19px; font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .sidebar-nav { flex: 1; padding: 14px 12px; overflow-y: auto; }
+    .nav-section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--text3);
+      padding: 14px 10px 6px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 14px; font-weight: 500; color: var(--text2);
+      cursor: pointer; transition: var(--tr);
+      margin-bottom: 2px; border: none; background: transparent;
+      width: 100%; text-align: left;
+    }
+    .nav-item:hover { background: var(--card); color: var(--text); }
+    .nav-item.active { background: rgba(108,99,255,.12); color: var(--accent); }
+    .nav-item .ni-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto; background: var(--accent); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 50px;
+    }
+    .sidebar-user {
+      padding: 14px 16px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--rose));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .user-name { font-size: 13px; font-weight: 600; }
+    .user-plan { font-size: 11px; color: var(--accent2); }
+
+    /* ── MAIN ── */
+    .main { margin-left: 240px; flex: 1; min-width: 0; }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(8,9,13,.88); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .topbar-title { font-family: var(--ffd); font-size: 18px; font-weight: 800; flex: 1; }
+    .topbar-search { position: relative; }
+    .topbar-search input {
+      width: 240px; padding: 9px 14px 9px 36px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; font-family: var(--ff); font-size: 13px;
+      color: var(--text); outline: none; transition: var(--tr);
+    }
+    .topbar-search input:focus { border-color: var(--accent); }
+    .topbar-search input::placeholder { color: var(--text3); }
+    .topbar-search::before { content: '🔍'; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; pointer-events: none; }
+    .topbar-actions { display: flex; gap: 8px; }
+    .topbar-btn {
+      width: 38px; height: 38px; border: 1px solid var(--border);
+      background: var(--card); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; cursor: pointer; transition: var(--tr); position: relative;
+    }
+    .topbar-btn:hover { border-color: var(--border2); background: var(--card2); }
+    .notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--rose); border: 1.5px solid var(--surface); }
+
+    /* ── PAGE CONTENT ── */
+    .page-content { padding: 28px 32px; }
+
+    /* ══ DASHBOARD ══ */
+    .welcome-banner {
+      background: linear-gradient(135deg, #1a1640 0%, #0f1a2e 50%, #091a1a 100%);
+      border: 1px solid var(--border2); border-radius: 20px;
+      padding: 30px 34px; position: relative; overflow: hidden; margin-bottom: 24px;
+    }
+    .welcome-banner::before {
+      content: ''; position: absolute; top: -60px; right: -60px;
+      width: 220px; height: 220px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(108,99,255,.22) 0%, transparent 70%);
+    }
+    .welcome-banner::after {
+      content: ''; position: absolute; bottom: -40px; right: 150px;
+      width: 150px; height: 150px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,212,170,.1) 0%, transparent 70%);
+    }
+    .welcome-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--accent2); margin-bottom: 8px; position: relative; z-index: 1; }
+    .welcome-title { font-family: var(--ffd); font-size: 1.8rem; font-weight: 900; margin-bottom: 8px; position: relative; z-index: 1; line-height: 1.1; }
+    .welcome-sub { font-size: 13px; color: var(--text2); max-width: 380px; line-height: 1.6; position: relative; z-index: 1; margin-bottom: 20px; }
+    .welcome-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 22px;
+      background: linear-gradient(135deg, var(--accent), #9f97ff);
+      color: #fff; font-family: var(--ffd); font-size: 14px; font-weight: 700;
+      border: none; border-radius: 10px; cursor: pointer; transition: var(--tr);
+      position: relative; z-index: 1;
+    }
+    .welcome-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,.4); }
+    .welcome-emoji { position: absolute; right: 32px; top: 50%; transform: translateY(-50%); font-size: 72px; opacity: .12; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; transition: var(--tr); }
+    .stat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .stat-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .stat-card-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .stat-card-change { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 50px; }
+    .stat-card-change.up { background: rgba(0,212,170,.12); color: var(--accent2); }
+    .stat-card-val { font-family: var(--ffd); font-size: 1.7rem; font-weight: 900; margin-bottom: 4px; }
+    .stat-card-lbl { font-size: 12px; color: var(--text2); }
+
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .section-heading { font-family: var(--ffd); font-size: 1.15rem; font-weight: 800; }
+    .see-all-btn { font-size: 13px; font-weight: 600; color: var(--accent); background: none; border: none; cursor: pointer; transition: var(--tr); }
+    .see-all-btn:hover { color: #9f97ff; }
+
+    .continue-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 24px; }
+    .continue-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      display: flex; gap: 14px; align-items: center;
+      cursor: pointer; transition: var(--tr);
+    }
+    .continue-card:hover { border-color: var(--border2); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .continue-thumb { width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+    .continue-info { flex: 1; min-width: 0; }
+    .continue-cat { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+    .continue-title { font-family: var(--ffd); font-size: 13px; font-weight: 700; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .progress-track { height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 1.2s cubic-bezier(.4,0,.2,1) .2s; }
+    .progress-label { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+    /* ══ COURSES PAGE ══ */
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .filter-chip {
+      padding: 8px 18px; border-radius: 50px;
+      border: 1px solid var(--border); background: var(--card);
+      font-family: var(--ff); font-size: 13px; font-weight: 500;
+      color: var(--text2); cursor: pointer; transition: var(--tr);
+    }
+    .filter-chip:hover, .filter-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(108,99,255,.08); }
+
+    .courses-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .course-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden; cursor: pointer;
+      transition: var(--tr); display: flex; flex-direction: column;
+    }
+    .course-card:hover { border-color: var(--border2); transform: translateY(-4px); box-shadow: var(--shadow); }
+    .course-thumb { height: 150px; display: flex; align-items: center; justify-content: center; font-size: 2.8rem; position: relative; overflow: hidden; }
+    .course-thumb-pattern { position: absolute; inset: 0; opacity: .4; }
+    .course-thumb-emoji { position: relative; z-index: 1; }
+    .course-badge { position: absolute; top: 10px; left: 10px; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 50px; z-index: 2; }
+    .course-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .course-cat { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
+    .course-title { font-family: var(--ffd); font-size: 14px; font-weight: 700; line-height: 1.35; margin-bottom: 8px; }
+    .course-meta-row { display: flex; gap: 12px; font-size: 11px; color: var(--text2); margin-bottom: 12px; flex-wrap: wrap; }
+    .course-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); margin-top: auto; }
+    .course-instructor { display: flex; align-items: center; gap: 7px; }
+    .instructor-avatar { width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+    .instructor-name { font-size: 11px; font-weight: 500; color: var(--text2); }
+    .course-rating { display: flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; }
+    .course-enroll-btn {
+      margin-top: 12px; width: 100%; padding: 9px;
+      border: none; border-radius: 9px;
+      font-family: var(--ffd); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: var(--tr);
+    }
+    .course-enroll-btn:hover { transform: translateY(-1px); }
+
+    /* ══ MY LEARNING ══ */
+    .progress-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 28px; }
+    .progress-course-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; transition: var(--tr); cursor: pointer; }
+    .progress-course-card:hover { border-color: var(--border2); transform: translateY(-3px); box-shadow: var(--shadow); }
+    .progress-card-top { height: 90px; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; }
+    .progress-card-body { padding: 16px; }
+    .progress-cat { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .progress-title { font-family: var(--ffd); font-size: 14px; font-weight: 800; margin-bottom: 12px; }
+    .big-track { height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .big-fill { height: 100%; border-radius: 99px; transition: width 1.4s cubic-bezier(.4,0,.2,1) .3s; }
+    .progress-row-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); margin-top: 5px; }
+    .progress-pct { font-weight: 700; }
+    .resume-btn { margin-top: 12px; width: 100%; padding: 9px; border: none; border-radius: 9px; font-family: var(--ffd); font-size: 13px; font-weight: 700; cursor: pointer; transition: var(--tr); }
+    .resume-btn:hover { transform: translateY(-1px); }
+
+    .achievements-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .achievement-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 12px; text-align: center; transition: var(--tr); }
+    .achievement-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .achievement-card.locked { opacity: .35; }
+    .achievement-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .achievement-title { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+    .achievement-sub { font-size: 11px; color: var(--text3); }
+
+    /* ══ PLAYER ══ */
+    .player-layout { display: grid; grid-template-columns: 1fr 330px; min-height: calc(100vh - 67px); }
+    .player-main { padding: 24px 28px; border-right: 1px solid var(--border); overflow-y: auto; }
+    .player-side { overflow-y: auto; }
+
+    .video-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #000; border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+    .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+    .video-placeholder {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #1a1640, #091a2e);
+      cursor: pointer; gap: 10px;
+    }
+    .video-play-btn {
+      width: 60px; height: 60px;
+      background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.25);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; transition: var(--tr);
+    }
+    .video-placeholder:hover .video-play-btn { background: var(--accent); border-color: var(--accent); transform: scale(1.1); }
+    .video-placeholder p { font-size: 13px; color: var(--text2); }
+
+    .lesson-title { font-family: var(--ffd); font-size: 1.4rem; font-weight: 900; margin-bottom: 8px; }
+    .lesson-meta { display: flex; gap: 18px; font-size: 12px; color: var(--text2); margin-bottom: 18px; flex-wrap: wrap; }
+
+    .lesson-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .lesson-tab { padding: 9px 14px; font-size: 13px; font-weight: 600; color: var(--text2); border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: var(--tr); }
+    .lesson-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .lesson-tab:hover:not(.active) { color: var(--text); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .lesson-notes { font-size: 14px; line-height: 1.8; color: var(--text2); }
+    .lesson-notes p { margin-bottom: 12px; }
+    .lesson-notes strong { color: var(--text); }
+    .lesson-notes ul { padding-left: 18px; margin-bottom: 12px; }
+    .lesson-notes li { margin-bottom: 5px; }
+
+    .resource-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: var(--tr); }
+    .resource-item:hover { border-color: var(--border2); }
+    .resource-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .resource-name { font-size: 13px; font-weight: 600; flex: 1; }
+    .resource-size { font-size: 11px; color: var(--text3); }
+
+    .curriculum-header { padding: 18px 18px 12px; border-bottom: 1px solid var(--border); }
+    .curriculum-header h3 { font-family: var(--ffd); font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+    .curriculum-progress { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); }
+    .mini-bar { flex: 1; height: 4px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .mini-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; }
+
+    .section-block { border-bottom: 1px solid var(--border); }
+    .section-block-header { padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .section-block-header:hover { background: rgba(255,255,255,.02); }
+    .section-block-title { font-size: 12px; font-weight: 700; flex: 1; }
+    .section-block-meta { font-size: 10px; color: var(--text3); }
+    .lesson-item { padding: 9px 18px 9px 32px; display: flex; align-items: center; gap: 9px; cursor: pointer; transition: var(--tr); }
+    .lesson-item:hover { background: rgba(255,255,255,.02); }
+    .lesson-item.active { background: rgba(108,99,255,.08); }
+    .lesson-check { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 9px; flex-shrink: 0; transition: var(--tr); }
+    .lesson-check.done { background: var(--accent2); border-color: var(--accent2); color: #001a14; }
+    .lesson-check.active-l { border-color: var(--accent); }
+    .lesson-item-title { font-size: 12px; font-weight: 500; flex: 1; }
+    .lesson-item.active .lesson-item-title { color: var(--accent); }
+    .lesson-duration { font-size: 10px; color: var(--text3); }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; bottom: 22px; right: 22px; background: var(--card2); border: 1px solid var(--border2); color: var(--text); padding: 11px 18px; border-radius: 11px; font-size: 13px; font-weight: 500; box-shadow: var(--shadow); opacity: 0; transform: translateY(10px); transition: all .3s ease; z-index: 999; pointer-events: none; max-width: 280px; }
+    .toast.show { opacity: 1; transform: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      .courses-grid { grid-template-columns: repeat(2, 1fr); }
+      .player-layout { grid-template-columns: 1fr; }
+      .player-side { border-top: 1px solid var(--border); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .main { margin-left: 0; }
+      .courses-grid { grid-template-columns: 1fr; }
+      .progress-grid { grid-template-columns: 1fr; }
+      .continue-grid { grid-template-columns: 1fr; }
+      .achievements-row { grid-template-columns: repeat(2, 1fr); }
+      .page-content { padding: 18px 14px; }
+      .topbar { padding: 12px 14px; }
+      .topbar-search { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <span class="logo-text">LearnHub</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" data-page="dashboard"><span class="ni-icon">🏠</span> Dashboard</button>
+      <button class="nav-item" data-page="courses"><span class="ni-icon">📚</span> Explore Courses <span class="nav-badge">120+</span></button>
+      <button class="nav-item" data-page="my-learning"><span class="ni-icon">🎯</span> My Learning</button>
+      <button class="nav-item" data-page="player"><span class="ni-icon">▶️</span> Course Player</button>
+      <div class="nav-section-label">More</div>
+      <button class="nav-item" onclick="showToast('🏆 Leaderboard coming soon!')"><span class="ni-icon">🏆</span> Leaderboard</button>
+      <button class="nav-item" onclick="showToast('📅 Schedule coming soon!')"><span class="ni-icon">📅</span> Schedule</button>
+      <button class="nav-item" onclick="showToast('💬 Community coming soon!')"><span class="ni-icon">💬</span> Community</button>
+      <button class="nav-item" onclick="showToast('⚙️ Settings coming soon!')"><span class="ni-icon">⚙️</span> Settings</button>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">👨‍💻</div>
+      <div>
+        <div class="user-name">Alex Mercer</div>
+        <div class="user-plan">Pro Member ✨</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- ════ PAGE: DASHBOARD ════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="topbar">
+        <span class="topbar-title">Dashboard</span>
+        <div class="topbar-search"><input type="text" placeholder="Search courses, topics…" oninput="handleSearch(this.value)"/></div>
+        <div class="topbar-actions">
+          <div class="topbar-btn" onclick="showToast('🔔 No new notifications')">🔔<span class="notif-dot"></span></div>
+          <div class="topbar-btn" onclick="switchPage('my-learning')">👤</div>
+        </div>
+      </div>
+      <div class="page-content">
+
+        <div class="welcome-banner">
+          <div class="welcome-eyebrow">Good morning, Alex! 🌤</div>
+          <h1 class="welcome-title">Ready to learn<br/>something new today?</h1>
+          <p class="welcome-sub">You're on a 7-day streak! Keep it up and unlock the "Consistent Learner" badge.</p>
+          <button class="welcome-btn" onclick="switchPage('courses')">Browse Courses →</button>
+          <div class="welcome-emoji">📖</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-top"><div class="stat-card-icon" style="background:rgba(108,99,255,.15)">📚</div><span class="stat-card-change up">+2</span></div>
+            <div class="stat-card-val">4</div><div class="stat-card-lbl">Courses Enrolled</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top"><div class="stat-card-icon" style="background:rgba(0,212,170,.15)">✅</div><span class="stat-card-change up">+12h</span></div>
+            <div class="stat-card-val">47h</div><div class="stat-card-lbl">Hours Learned</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top"><div class="stat-card-icon" style="background:rgba(245,166,35,.15)">🏆</div><span class="stat-card-change up">+1</span></div>
+            <div class="stat-card-val">8</div><div class="stat-card-lbl">Certificates</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top"><div class="stat-card-icon" style="background:rgba(255,92,124,.15)">🔥</div><span class="stat-card-change up">Best!</span></div>
+            <div class="stat-card-val">7</div><div class="stat-card-lbl">Day Streak</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-heading">Continue Learning</h2>
+          <button class="see-all-btn" onclick="switchPage('my-learning')">View All →</button>
+        </div>
+        <div class="continue-grid" id="continue-grid"></div>
+
+        <div class="section-header" style="margin-top:8px">
+          <h2 class="section-heading">Recommended For You</h2>
+          <button class="see-all-btn" onclick="switchPage('courses')">See All →</button>
+        </div>
+        <div class="courses-grid" id="recommended-grid"></div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: EXPLORE COURSES ════ -->
+    <div class="page" id="page-courses">
+      <div class="topbar">
+        <span class="topbar-title">Explore Courses</span>
+        <div class="topbar-search"><input type="text" placeholder="Search courses…"/></div>
+        <div class="topbar-actions"><div class="topbar-btn" onclick="showToast('🔔 No new notifications')">🔔</div></div>
+      </div>
+      <div class="page-content">
+        <div class="filter-bar" id="filter-bar">
+          <button class="filter-chip active" data-filter="all">All Courses</button>
+          <button class="filter-chip" data-filter="webdev">Web Dev</button>
+          <button class="filter-chip" data-filter="design">Design</button>
+          <button class="filter-chip" data-filter="data">Data Science</button>
+          <button class="filter-chip" data-filter="mobile">Mobile</button>
+          <button class="filter-chip" data-filter="devops">DevOps</button>
+          <button class="filter-chip" data-filter="ai">AI / ML</button>
+        </div>
+        <div class="courses-grid" id="all-courses-grid"></div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: MY LEARNING ════ -->
+    <div class="page" id="page-my-learning">
+      <div class="topbar"><span class="topbar-title">My Learning</span></div>
+      <div class="page-content">
+        <div class="section-header"><h2 class="section-heading">In Progress</h2></div>
+        <div class="progress-grid" id="progress-grid"></div>
+
+        <div class="section-header" style="margin-top:8px"><h2 class="section-heading">Achievements 🏆</h2></div>
+        <div class="achievements-row">
+          <div class="achievement-card"><div class="achievement-icon">🔥</div><div class="achievement-title">7-Day Streak</div><div class="achievement-sub">7 days in a row</div></div>
+          <div class="achievement-card"><div class="achievement-icon">🏆</div><div class="achievement-title">First Certificate</div><div class="achievement-sub">Completed first course</div></div>
+          <div class="achievement-card"><div class="achievement-icon">⚡</div><div class="achievement-title">Speed Learner</div><div class="achievement-sub">10 lessons in one day</div></div>
+          <div class="achievement-card locked"><div class="achievement-icon">💎</div><div class="achievement-title">Diamond</div><div class="achievement-sub">Complete 10 courses</div></div>
+          <div class="achievement-card locked"><div class="achievement-icon">🌟</div><div class="achievement-title">Top Rated</div><div class="achievement-sub">Rate 20 lessons 5★</div></div>
+          <div class="achievement-card"><div class="achievement-icon">📅</div><div class="achievement-title">30-Day Streak</div><div class="achievement-sub">30 consecutive days</div></div>
+          <div class="achievement-card locked"><div class="achievement-icon">🎓</div><div class="achievement-title">Graduate</div><div class="achievement-sub">5 certificates earned</div></div>
+          <div class="achievement-card locked"><div class="achievement-icon">🚀</div><div class="achievement-title">Rocket</div><div class="achievement-sub">100 hours learned</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ PAGE: COURSE PLAYER ════ -->
+    <div class="page" id="page-player">
+      <div class="topbar">
+        <button onclick="switchPage('courses')" style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0">← Back</button>
+        <span class="topbar-title" id="player-course-title" style="font-size:15px">React.js Masterclass</span>
+        <div class="topbar-actions">
+          <div class="topbar-btn" onclick="showToast('📌 Bookmarked!')">🔖</div>
+          <div class="topbar-btn" onclick="showToast('📤 Link copied!')">📤</div>
+        </div>
+      </div>
+      <div class="player-layout">
+
+        <!-- LEFT: video + content -->
+        <div class="player-main">
+          <div class="video-wrap">
+            <iframe id="yt-embed" src="" allowfullscreen title="Lesson Video" style="display:none"></iframe>
+            <div class="video-placeholder" id="video-placeholder" onclick="loadVideo()">
+              <div class="video-play-btn">▶</div>
+              <p id="video-label">Click to play lesson</p>
+            </div>
+          </div>
+
+          <h1 class="lesson-title" id="lesson-main-title">Introduction to React Hooks</h1>
+          <div class="lesson-meta">
+            <span>📖 Section 3 · Lesson 1</span>
+            <span>⏱ 18 min</span>
+            <span>👁 2,341 views</span>
+            <span style="color:var(--accent2);cursor:pointer" onclick="showToast('✅ Marked as complete!')">✓ Mark complete</span>
+          </div>
+
+          <div class="lesson-tabs">
+            <button class="lesson-tab active" data-tab="notes">📝 Notes</button>
+            <button class="lesson-tab" data-tab="resources">📎 Resources</button>
+            <button class="lesson-tab" data-tab="qa">💬 Q&amp;A</button>
+          </div>
+
+          <div class="tab-panel active" id="tab-notes">
+            <div class="lesson-notes">
+              <p><strong>React Hooks</strong> were introduced in React 16.8, letting you use state and other React features without writing class components.</p>
+              <p>The two most important hooks:</p>
+              <ul>
+                <li><strong>useState</strong> — adds local state to a function component</li>
+                <li><strong>useEffect</strong> — performs side effects (data fetching, subscriptions, DOM changes)</li>
+              </ul>
+              <p>Rules of Hooks: only call at the top level; only call from React function components.</p>
+              <p><strong>useState example:</strong></p>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;font-family:monospace;font-size:13px;color:var(--accent2);margin-bottom:12px">const [count, setCount] = useState(0);</div>
+              <p><strong>useEffect example:</strong></p>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;font-family:monospace;font-size:13px;color:var(--accent2)">useEffect(() => {<br/>&nbsp;&nbsp;document.title = `Count: ${count}`;<br/>}, [count]);</div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-resources">
+            <div class="resource-item" onclick="showToast('📥 Downloading cheatsheet…')"><div class="resource-icon" style="background:rgba(108,99,255,.12)">📄</div><span class="resource-name">React Hooks Cheatsheet.pdf</span><span class="resource-size">245 KB</span></div>
+            <div class="resource-item" onclick="showToast('📥 Downloading starter code…')"><div class="resource-icon" style="background:rgba(0,212,170,.12)">📦</div><span class="resource-name">lesson-starter.zip</span><span class="resource-size">18 KB</span></div>
+            <div class="resource-item" onclick="showToast('🔗 Opening React Docs…')"><div class="resource-icon" style="background:rgba(245,166,35,.12)">🔗</div><span class="resource-name">Official React Hooks Docs</span><span class="resource-size">External Link</span></div>
+            <div class="resource-item" onclick="showToast('💻 Exercise loaded!')"><div class="resource-icon" style="background:rgba(255,92,124,.12)">💻</div><span class="resource-name">Exercise: Build a Counter App</span><span class="resource-size">Code Exercise</span></div>
+          </div>
+
+          <div class="tab-panel" id="tab-qa">
+            <div style="font-size:14px;color:var(--text2);line-height:1.7">
+              <p style="margin-bottom:14px">Have a question? Post below and the instructor or community will answer.</p>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:11px;padding:14px;margin-bottom:12px"><div style="font-size:13px;font-weight:600;margin-bottom:5px">Q: Can I use useState inside a loop?</div><div style="font-size:13px;color:var(--text2);margin-bottom:6px">No — Hooks must always be called in the same order each render. Using them in loops violates the Rules of Hooks.</div><div style="font-size:11px;color:var(--text3)">Instructor · 142 upvotes</div></div>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:11px;padding:14px"><div style="font-size:13px;font-weight:600;margin-bottom:5px">Q: useEffect with vs without dependency array?</div><div style="font-size:13px;color:var(--text2);margin-bottom:6px">No array: runs every render. []: runs once on mount. [dep]: runs when dep changes.</div><div style="font-size:11px;color:var(--text3)">Community · 87 upvotes</div></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <button onclick="showToast('⬅ Previous lesson')" style="flex:1;padding:11px;background:var(--card);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:var(--ffd);font-size:13px;font-weight:700;cursor:pointer">← Previous</button>
+            <button onclick="showToast('✅ Complete! Loading next lesson…')" style="flex:2;padding:11px;background:linear-gradient(135deg,var(--accent),#9f97ff);border:none;border-radius:9px;color:#fff;font-family:var(--ffd);font-size:13px;font-weight:700;cursor:pointer">Complete &amp; Next →</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: curriculum -->
+        <div class="player-side">
+          <div class="curriculum-header">
+            <h3>Course Curriculum</h3>
+            <div class="curriculum-progress">
+              <span>12/42 done</span>
+              <div class="mini-bar"><div class="mini-fill" style="width:28%"></div></div>
+              <span>28%</span>
+            </div>
+          </div>
+          <div id="curriculum-list"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── DATA ── */
+const COURSES = [
+  { id:1, title:'React.js Masterclass 2025', cat:'Web Dev', catKey:'webdev', emoji:'⚛️', color:'#0f1a2e', accent:'#6c63ff', duration:'42h 30m', lessons:142, level:'Intermediate', rating:4.9, students:'34K', instructor:'Sarah Chen', instrEmoji:'👩‍💻', instrBg:'#1a1640', badge:'Bestseller', badgeBg:'rgba(245,166,35,.15)', badgeColor:'#f5a623', progress:28, enrolled:true, btnBg:'linear-gradient(135deg,#6c63ff,#9f97ff)', btnColor:'#fff', videoId:'bMknfKXIFA8' },
+  { id:2, title:'UI/UX Design Bootcamp', cat:'Design', catKey:'design', emoji:'🎨', color:'#1a0e2e', accent:'#ff5c7c', duration:'28h', lessons:98, level:'Beginner', rating:4.8, students:'22K', instructor:'Mia Torres', instrEmoji:'👩‍🎨', instrBg:'#2e0e1a', badge:'Hot', badgeBg:'rgba(255,92,124,.15)', badgeColor:'#ff5c7c', progress:65, enrolled:true, btnBg:'linear-gradient(135deg,#ff5c7c,#ff8fa3)', btnColor:'#fff', videoId:'c9Wg6Cb_YlU' },
+  { id:3, title:'Python for Data Science', cat:'Data Science', catKey:'data', emoji:'🐍', color:'#0a1e0f', accent:'#00d4aa', duration:'36h', lessons:120, level:'Beginner', rating:4.7, students:'41K', instructor:'Dr. Patel', instrEmoji:'👨‍🔬', instrBg:'#0a2e1a', badge:'New', badgeBg:'rgba(0,212,170,.12)', badgeColor:'#00d4aa', progress:10, enrolled:true, btnBg:'linear-gradient(135deg,#00d4aa,#00f0c2)', btnColor:'#001a14', videoId:'LHBE0QZVd8c' },
+  { id:4, title:'TypeScript Deep Dive', cat:'Web Dev', catKey:'webdev', emoji:'💙', color:'#0a1628', accent:'#6c63ff', duration:'18h', lessons:64, level:'Intermediate', rating:4.9, students:'18K', instructor:'Jake Wilson', instrEmoji:'👨‍💻', instrBg:'#0a1628', badge:'Top Rated', badgeBg:'rgba(108,99,255,.12)', badgeColor:'#6c63ff', progress:0, enrolled:false, btnBg:'var(--card2)', btnColor:'var(--text)', videoId:'d56mG7DezGs' },
+  { id:5, title:'Flutter Mobile Dev', cat:'Mobile', catKey:'mobile', emoji:'📱', color:'#0e1a2e', accent:'#00d4aa', duration:'32h', lessons:110, level:'Beginner', rating:4.6, students:'15K', instructor:'Anna Kova', instrEmoji:'👩‍💻', instrBg:'#0e1a2e', badge:'Popular', badgeBg:'rgba(0,212,170,.12)', badgeColor:'#00d4aa', progress:0, enrolled:false, btnBg:'var(--card2)', btnColor:'var(--text)', videoId:'1ukSR1GRtMU' },
+  { id:6, title:'Docker & Kubernetes', cat:'DevOps', catKey:'devops', emoji:'🐳', color:'#0a1e28', accent:'#00d4aa', duration:'24h', lessons:82, level:'Advanced', rating:4.8, students:'12K', instructor:'Carlos Ruiz', instrEmoji:'👨‍🔧', instrBg:'#0a1e28', badge:'Advanced', badgeBg:'rgba(245,166,35,.12)', badgeColor:'#f5a623', progress:0, enrolled:false, btnBg:'var(--card2)', btnColor:'var(--text)', videoId:'fqMOX6JJhGo' },
+  { id:7, title:'Machine Learning A-Z', cat:'AI / ML', catKey:'ai', emoji:'🤖', color:'#1a1a0a', accent:'#f5a623', duration:'44h', lessons:168, level:'Intermediate', rating:4.9, students:'56K', instructor:'Prof. Liu', instrEmoji:'👨‍🏫', instrBg:'#1a1a0a', badge:'Bestseller', badgeBg:'rgba(245,166,35,.15)', badgeColor:'#f5a623', progress:0, enrolled:false, btnBg:'var(--card2)', btnColor:'var(--text)', videoId:'i_LwzRVP7bg' },
+  { id:8, title:'Next.js Full-Stack', cat:'Web Dev', catKey:'webdev', emoji:'▲', color:'#0d0d0d', accent:'#eef0f7', duration:'26h', lessons:88, level:'Intermediate', rating:4.8, students:'20K', instructor:'Sarah Chen', instrEmoji:'👩‍💻', instrBg:'#1a1a1a', badge:'New', badgeBg:'rgba(0,212,170,.12)', badgeColor:'#00d4aa', progress:0, enrolled:false, btnBg:'var(--card2)', btnColor:'var(--text)', videoId:'wm5gMKuwSYk' },
+];
+
+const CURRICULUM = [
+  { title:'Getting Started', lessons:[{title:'Course Overview',dur:'5:00',done:true},{title:'Setup Environment',dur:'12:30',done:true},{title:'Your First React App',dur:'15:00',done:true}] },
+  { title:'React Fundamentals', lessons:[{title:'JSX In Depth',dur:'14:00',done:true},{title:'Components & Props',dur:'20:00',done:true},{title:'State with useState',dur:'18:00',done:true},{title:'Conditional Rendering',dur:'10:00',done:true},{title:'Lists & Keys',dur:'12:00',done:true}] },
+  { title:'React Hooks', lessons:[{title:'Introduction to React Hooks',dur:'18:00',done:false,active:true},{title:'useEffect Deep Dive',dur:'22:00',done:false},{title:'useContext & useReducer',dur:'25:00',done:false},{title:'Custom Hooks',dur:'20:00',done:false}] },
+  { title:'Advanced Patterns', lessons:[{title:'Higher Order Components',dur:'16:00',done:false},{title:'Render Props Pattern',dur:'14:00',done:false},{title:'Performance Optimisation',dur:'24:00',done:false}] },
+];
+
+/* ── BUILD CARD ── */
+function buildCourseCard(c) {
+  const div = document.createElement('div');
+  div.className = 'course-card';
+  div.innerHTML = `
+    <div class="course-thumb" style="background:linear-gradient(135deg,${c.color},#08090d)">
+      <div class="course-thumb-pattern" style="background:repeating-linear-gradient(45deg,rgba(255,255,255,.03),rgba(255,255,255,.03) 1px,transparent 1px,transparent 20px)"></div>
+      <span class="course-thumb-emoji">${c.emoji}</span>
+      <span class="course-badge" style="background:${c.badgeBg};color:${c.badgeColor}">${c.badge}</span>
+    </div>
+    <div class="course-body">
+      <div class="course-cat" style="color:${c.accent}">${c.cat}</div>
+      <div class="course-title">${c.title}</div>
+      <div class="course-meta-row">
+        <span>⏱ ${c.duration}</span><span>📝 ${c.lessons} lessons</span><span>📊 ${c.level}</span>
+      </div>
+      <div class="course-footer">
+        <div class="course-instructor">
+          <div class="instructor-avatar" style="background:${c.instrBg}">${c.instrEmoji}</div>
+          <span class="instructor-name">${c.instructor}</span>
+        </div>
+        <div class="course-rating">⭐ ${c.rating} <span style="color:var(--text3)">(${c.students})</span></div>
+      </div>
+      <button class="course-enroll-btn" style="background:${c.btnBg};color:${c.btnColor}" onclick="openCourse(${c.id})">
+        ${c.enrolled ? '▶ Continue' : '+ Enroll Free'}
+      </button>
+    </div>`;
+  return div;
+}
+
+/* ── POPULATE ── */
+function populateDashboard() {
+  const cg = document.getElementById('continue-grid');
+  cg.innerHTML = '';
+  COURSES.filter(c => c.enrolled).forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'continue-card';
+    card.onclick = () => openCourse(c.id);
+    card.innerHTML = `
+      <div class="continue-thumb" style="background:linear-gradient(135deg,${c.color},#08090d)">${c.emoji}</div>
+      <div class="continue-info">
+        <div class="continue-cat" style="color:${c.accent}">${c.cat}</div>
+        <div class="continue-title">${c.title}</div>
+        <div class="progress-track"><div class="progress-fill" style="background:${c.accent};width:${c.progress}%"></div></div>
+        <div class="progress-label">${c.progress}% complete</div>
+      </div>`;
+    cg.appendChild(card);
+  });
+  const rg = document.getElementById('recommended-grid');
+  rg.innerHTML = '';
+  COURSES.filter(c => !c.enrolled).slice(0, 3).forEach(c => rg.appendChild(buildCourseCard(c)));
+}
+
+function populateAllCourses(filter = 'all') {
+  const grid = document.getElementById('all-courses-grid');
+  grid.innerHTML = '';
+  COURSES.filter(c => filter === 'all' || c.catKey === filter).forEach(c => grid.appendChild(buildCourseCard(c)));
+}
+
+function populateProgress() {
+  const grid = document.getElementById('progress-grid');
+  grid.innerHTML = '';
+  COURSES.filter(c => c.enrolled).forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'progress-course-card';
+    card.onclick = () => openCourse(c.id);
+    card.innerHTML = `
+      <div class="progress-card-top" style="background:linear-gradient(135deg,${c.color},#08090d)">${c.emoji}</div>
+      <div class="progress-card-body">
+        <div class="progress-cat" style="color:${c.accent}">${c.cat}</div>
+        <div class="progress-title">${c.title}</div>
+        <div class="big-track"><div class="big-fill" style="background:linear-gradient(90deg,${c.accent},${c.accent}88);width:${c.progress}%"></div></div>
+        <div class="progress-row-meta"><span>${Math.floor(c.lessons*c.progress/100)} / ${c.lessons} lessons</span><span class="progress-pct" style="color:${c.accent}">${c.progress}%</span></div>
+        <button class="resume-btn" style="background:${c.btnBg};color:${c.btnColor}" onclick="event.stopPropagation();openCourse(${c.id})">${c.progress>0?'▶ Resume':'▶ Start'}</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function buildCurriculum() {
+  const list = document.getElementById('curriculum-list');
+  list.innerHTML = '';
+  CURRICULUM.forEach((sec, si) => {
+    const block = document.createElement('div');
+    block.className = 'section-block';
+    const done = sec.lessons.filter(l => l.done).length;
+    block.innerHTML = `<div class="section-block-header"><span class="section-block-title">Section ${si+1}: ${sec.title}</span><span class="section-block-meta">${done}/${sec.lessons.length}</span></div>`;
+    sec.lessons.forEach(l => {
+      const li = document.createElement('div');
+      li.className = `lesson-item${l.active?' active':''}`;
+      li.onclick = () => selectLesson(l.title);
+      li.innerHTML = `<div class="lesson-check ${l.done?'done':l.active?'active-l':''}">${l.done?'✓':''}</div><span class="lesson-item-title">${l.title}</span><span class="lesson-duration">${l.dur}</span>`;
+      block.appendChild(li);
+    });
+    list.appendChild(block);
+  });
+}
+
+/* ── NAVIGATION ── */
+function switchPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item[data-page]').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelector(`[data-page="${id}"]`)?.classList.add('active');
+  if (id==='courses') populateAllCourses();
+  if (id==='my-learning') populateProgress();
+  if (id==='player') buildCurriculum();
+  window.scrollTo(0,0);
+}
+
+document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
+  btn.addEventListener('click', () => switchPage(btn.dataset.page));
+});
+
+function openCourse(id) {
+  const c = COURSES.find(x => x.id===id);
+  if (c) {
+    window._currentCourse = c;
+    document.getElementById('player-course-title').textContent = c.title;
+    document.getElementById('video-label').textContent = 'Click to play: ' + CURRICULUM[2].lessons[0].title;
+    document.getElementById('lesson-main-title').textContent = CURRICULUM[2].lessons[0].title;
+    const iframe = document.getElementById('yt-embed');
+    iframe.style.display = 'none'; iframe.src = '';
+    document.getElementById('video-placeholder').style.display = 'flex';
+  }
+  switchPage('player');
+}
+
+/* ── VIDEO ── */
+function loadVideo() {
+  const c = window._currentCourse || COURSES[0];
+  const iframe = document.getElementById('yt-embed');
+  iframe.src = `https://www.youtube.com/embed/${c.videoId}?autoplay=1&rel=0`;
+  iframe.style.display = 'block';
+  document.getElementById('video-placeholder').style.display = 'none';
+}
+
+function selectLesson(title) {
+  document.getElementById('lesson-main-title').textContent = title;
+  document.getElementById('video-label').textContent = 'Click to play: ' + title;
+  const iframe = document.getElementById('yt-embed');
+  iframe.style.display = 'none'; iframe.src = '';
+  document.getElementById('video-placeholder').style.display = 'flex';
+  document.querySelectorAll('.lesson-item').forEach(li => {
+    li.classList.toggle('active', li.querySelector('.lesson-item-title').textContent === title);
+  });
+  showToast('📖 Loaded: ' + title);
+}
+
+/* ── TABS ── */
+document.querySelectorAll('.lesson-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.lesson-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* ── FILTER ── */
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    populateAllCourses(chip.dataset.filter);
+  });
+});
+
+/* ── SEARCH ── */
+function handleSearch(val) {
+  if (!val.trim()) return;
+  switchPage('courses');
+  const grid = document.getElementById('all-courses-grid');
+  grid.innerHTML = '';
+  COURSES.filter(c => c.title.toLowerCase().includes(val.toLowerCase()) || c.cat.toLowerCase().includes(val.toLowerCase())).forEach(c => grid.appendChild(buildCourseCard(c)));
+}
+
+/* ── TOAST ── */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ── INIT ── */
+window._currentCourse = COURSES[0];
+populateDashboard();
+</script>
+</body>
+</html>
